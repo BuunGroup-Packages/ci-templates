@@ -1,9 +1,10 @@
-# Copy to .github/workflows/pr.yml. PR gate: lint/type/test/build + standards + audit.
+# Copy to .github/workflows/pr.yml. Full PR gate.
 name: PR
 on:
   pull_request:
 permissions:
   contents: read
+  pull-requests: write
 jobs:
   ci:
     uses: BuunGroup-Packages/ci-templates/.github/workflows/node-ci.yml@main
@@ -11,3 +12,9 @@ jobs:
     uses: BuunGroup-Packages/ci-templates/.github/workflows/standards.yml@main
   audit:
     uses: BuunGroup-Packages/ci-templates/.github/workflows/dependency-audit.yml@main
+  dependency-review:
+    uses: BuunGroup-Packages/ci-templates/.github/workflows/dependency-review.yml@main
+  commitlint:
+    uses: BuunGroup-Packages/ci-templates/.github/workflows/commitlint.yml@main
+  spellcheck:
+    uses: BuunGroup-Packages/ci-templates/.github/workflows/spellcheck.yml@main

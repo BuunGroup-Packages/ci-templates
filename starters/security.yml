@@ -1,0 +1,19 @@
+# Copy to .github/workflows/security.yml. SAST + secret scan on PR, main, weekly.
+name: security
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * 1"   # Monday 03:00 UTC
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+jobs:
+  codeql:
+    uses: BuunGroup-Packages/ci-templates/.github/workflows/codeql.yml@main
+  semgrep:
+    uses: BuunGroup-Packages/ci-templates/.github/workflows/semgrep.yml@main
+  gitleaks:
+    uses: BuunGroup-Packages/ci-templates/.github/workflows/gitleaks.yml@main

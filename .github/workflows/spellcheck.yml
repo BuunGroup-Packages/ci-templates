@@ -1,0 +1,12 @@
+# Reusable: fast typo check with crate-ci/typos (free, no false-positive storms).
+name: spellcheck
+on:
+  workflow_call: {}
+permissions:
+  contents: read
+jobs:
+  typos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: crate-ci/typos@master

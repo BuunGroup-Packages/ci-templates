@@ -1,0 +1,15 @@
+# Copy to .github/workflows/quality.yml. E2E + Lighthouse on PR.
+name: quality
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  e2e:
+    uses: BuunGroup-Packages/ci-templates/.github/workflows/e2e.yml@main
+    with:
+      working-directory: apps/web
+  lighthouse:
+    uses: BuunGroup-Packages/ci-templates/.github/workflows/lighthouse.yml@main
+    with:
+      working-directory: apps/web

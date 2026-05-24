@@ -1,0 +1,29 @@
+# Reusable: Lighthouse CI against the built static app (free). Add a
+# lighthouserc.json with budgets to turn it into a hard gate; otherwise it
+# uploads a report to temporary public storage (informational).
+name: lighthouse
+on:
+  workflow_call:
+    inputs:
+      working-directory: { type: string, default: "apps/web" }
+      build-command: { type: string, default: "pnpm build" }
+      dist: { type: string, default: "dist" }
+permissions:
+  contents: read
+jobs:
+  lhci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: pnpm }
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: ${{ inputs.build-command }}
+      - run: >
+          pnpm dlx @lhci/cli autorun
+          --collect.staticDistDir=${{ inputs.dist }}
+          --upload.target=temporary-public-storage

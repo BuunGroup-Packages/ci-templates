@@ -1,0 +1,18 @@
+# Reusable: Semgrep OSS scan (free). Uses the registry "auto" rules by default,
+# or point `config` at a ruleset (e.g. the buun semgrep ruleset in .standards).
+name: semgrep
+on:
+  workflow_call:
+    inputs:
+      config: { type: string, default: "auto" }
+permissions:
+  contents: read
+jobs:
+  semgrep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - run: pipx install semgrep
+      - run: semgrep scan --config ${{ inputs.config }} --error --quiet

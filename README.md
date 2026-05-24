@@ -25,14 +25,25 @@ Pin the `@ref` to a tag or commit SHA in real use (see Pinning below).
 | `deploy-pages.yml` | build + deploy a Vite/React app to Pages | `environment`, `project-name`; `CLOUDFLARE_*` |
 | `d1-migrate.yml` | apply D1 migrations to an environment | `environment`, `database`; `CLOUDFLARE_*` |
 | `release.yml` | Changesets version PR + publish | `publish-command`; `NPM_TOKEN` (optional) |
+| `codeql.yml` | GitHub CodeQL SAST (free public; private needs GHAS) | `languages` |
+| `semgrep.yml` | Semgrep OSS scan (free) | `config` (default `auto`) |
+| `gitleaks.yml` | Secret scanning via the free gitleaks binary | `version` |
+| `dependency-review.yml` | Block PRs adding vulnerable / banned-license deps (GitHub-native) | (PR only) |
+| `e2e.yml` | Playwright end-to-end (chromium) | `working-directory` |
+| `lighthouse.yml` | Lighthouse CI on the built app | `working-directory`, `build-command`, `dist` |
+| `commitlint.yml` | Conventional Commits check on PR | (uses repo config) |
+| `spellcheck.yml` | Typo check (crate-ci/typos) | - |
 
 ## Starters
 
 | Starter | Trigger | Does |
 |---|---|---|
-| `pr.yml` | pull_request | node-ci + standards + audit |
+| `pr.yml` | pull_request | node-ci + standards + audit + dependency-review + commitlint + spellcheck |
 | `deploy-preview.yml` | push to any non-main branch | deploy worker + pages to `preview` |
 | `deploy-production.yml` | push to main | migrate, then deploy worker + pages to `production` |
+| `security.yml` | PR + push main + weekly | codeql + semgrep + gitleaks |
+| `quality.yml` | pull_request | playwright e2e + lighthouse |
+| `stale.yml` | schedule (daily) | close stale issues/PRs |
 
 ## Setup
 
