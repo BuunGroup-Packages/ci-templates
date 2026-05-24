@@ -1,0 +1,19 @@
+# Reusable: run the buun standards gates (anti-slop, forbidden, links, doctor,
+# references, hook-tests, semgrep) from the .standards submodule.
+name: standards
+on:
+  workflow_call: {}
+permissions:
+  contents: read
+jobs:
+  gates:
+    if: ${{ vars.RUN_STANDARDS_CI != 'false' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install semgrep (optional AST gate)
+        run: pipx install semgrep
+        continue-on-error: true
+      - run: python3 .standards/claude/enforcement/ci.py

@@ -1,0 +1,27 @@
+# Reusable: supply-chain audit per docs/standards/core/dependencies.md.
+name: dependency-audit
+on:
+  workflow_call:
+    inputs:
+      working-directory: { type: string, default: "." }
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: pnpm }
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Known CVEs (fail on high+ in prod deps)
+        run: pnpm audit --audit-level=high --prod
+      - name: OSV scan
+        uses: google/osv-scanner-action@v1
+        continue-on-error: true
+      - name: License check
+        run: pnpm dlx license-checker --production --onlyAllow "MIT;ISC;BSD-2-Clause;BSD-3-Clause;Apache-2.0;MPL-2.0;0BSD;Unlicense;CC0-1.0" || true

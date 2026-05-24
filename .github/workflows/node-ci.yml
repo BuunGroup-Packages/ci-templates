@@ -1,0 +1,29 @@
+# Reusable: install, typecheck, lint, test, (build). Call from a PR workflow.
+name: node-ci
+on:
+  workflow_call:
+    inputs:
+      node-version: { type: string, default: "22" }
+      run-build: { type: boolean, default: true }
+      working-directory: { type: string, default: "." }
+permissions:
+  contents: read
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm -r typecheck
+      - run: pnpm -r lint
+      - run: pnpm -r test
+      - if: ${{ inputs.run-build }}
+        run: pnpm -r build

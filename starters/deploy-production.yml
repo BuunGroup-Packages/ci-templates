@@ -1,0 +1,30 @@
+# Copy to .github/workflows/deploy-production.yml. Deploys prod on push to main.
+# Put CLOUDFLARE_* secrets in the "production" GitHub Environment with required reviewers.
+name: deploy-production
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  migrate:
+    uses: BuunGroup-Packages/ci-templates/.github/workflows/d1-migrate.yml@main
+    with:
+      environment: production
+      working-directory: apps/api
+    secrets: inherit
+  api:
+    needs: migrate
+    uses: BuunGroup-Packages/ci-templates/.github/workflows/deploy-worker.yml@main
+    with:
+      environment: production
+      working-directory: apps/api
+    secrets: inherit
+  web:
+    needs: migrate
+    uses: BuunGroup-Packages/ci-templates/.github/workflows/deploy-pages.yml@main
+    with:
+      environment: production
+      working-directory: apps/web
+      project-name: my-web
+    secrets: inherit
